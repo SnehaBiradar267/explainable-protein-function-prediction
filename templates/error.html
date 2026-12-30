@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Request error{% endblock %}
+{% block breadcrumb %}REQUEST ERROR{% endblock %}
+{% block content %}
+<section class="empty-state panel"><span class="empty-state-icon"><i class="fa-solid fa-triangle-exclamation"></i></span><h1>Request could not be completed</h1><p>{{ message }}</p><a class="button button-primary" href="{{ url_for('home') }}">Return to overview</a></section>
+{% endblock %}

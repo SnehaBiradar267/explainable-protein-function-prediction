@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Protein Function Prediction{% endblock %}
+{% block breadcrumb %}PREDICTION{% endblock %}
+{% block head %}
+<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-intro pdb-page-intro">
+  <div>
+    <div class="eyebrow">PROTEIN FUNCTION PREDICTION</div>
+    <h1>Protein Function Prediction</h1>
+    <p>Upload a structure to check for an exact ProPedia record, run its saved 69-feature Random Forest prediction when found, and view the protein structure information.</p>
+  </div>
+  <span class="pill pill-neutral"><i class="fa-solid fa-cubes-stacked"></i> RANDOM FOREST</span>
+</div>
+
+<section class="pdb-upload-layout">
+  <article class="panel pdb-upload-panel">
+    <div class="panel-heading">
+      <div><div class="eyebrow">STRUCTURE INPUT</div><h2>Upload PDB file</h2></div>
+      <span class="pill pill-neutral">PDB · ENT · CIF · MMCIF · 10 MB MAX</span>
+    </div>
+    <p class="panel-caption">Prediction is available only when the uploaded PDB ID and chain pair exactly match a ProPedia dataset record. The saved feature values are passed to the original imputer and Random Forest; no approximate matches or inferred values are used.</p>
+    <form id="pdb-upload-form">
+      <label class="pdb-dropzone" for="pdb-file" id="pdb-dropzone">
+        <span class="pdb-upload-icon"><i class="fa-solid fa-file-arrow-up"></i></span>
+        <b id="pdb-file-label">Drop your protein structure here</b>
+        <span id="pdb-file-subtitle">or browse files · .pdb, .ent, .cif, .mmcif</span>
+        <span class="button button-outline"><i class="fa-regular fa-folder-open"></i> Choose PDB File</span>
+        <input id="pdb-file" name="file" type="file" accept=".pdb,.ent,.cif,.mmcif,chemical/x-pdb,chemical/x-mmcif" required>
+      </label>
+      <div class="pdb-upload-meta">
+        <span><i class="fa-solid fa-lock"></i> In-memory processing</span>
+        <span><i class="fa-solid fa-brain"></i> ProPedia exact match · saved Random Forest (69 features)</span>
+        <span><i class="fa-solid fa-cube"></i> Interactive 3D view</span>
+      </div>
+      <button class="button button-primary button-wide" type="submit" id="pdb-predict-button" disabled>
+        <i class="fa-solid fa-flask"></i> Predict Protein
+      </button>
+      <div class="form-error" id="pdb-upload-error" role="alert" hidden></div>
+    </form>
+  </article>
+</section>
+
+<section class="pdb-results" id="pdb-results" hidden>
+  <article class="panel pdb-classification-panel" id="prediction-result-card">
+    <div class="panel-heading">
+      <div>
+        <div class="eyebrow">PREDICTION RESULT</div>
+        <h2 id="prediction-class-heading">Prediction unavailable</h2>
+      </div>
+      <span class="pill pill-neutral" id="prediction-status-pill">WITHHELD</span>
+    </div>
+    <p class="panel-caption" id="prediction-message"></p>
+    <dl class="pdb-extraction-grid">
+      <div><dt>Uploaded PDB file</dt><dd id="result-filename">N/A</dd></div>
+      <div><dt>Predicted classification</dt><dd id="result-predicted-class">Not available</dd></div>
+    </dl>
+  </article>
+
+  <div class="pdb-results-heading">
+    <div>
+      <div class="eyebrow">PROTEIN STRUCTURE INFORMATION</div>
+      <h2 id="pdb-result-filename">Protein Structure Information</h2>
+      <p id="pdb-result-scope"></p>
+    </div>
+    <div>
+      <span class="pill pill-success"><i class="fa-solid fa-check"></i> PARSED WITH BIOPYTHON</span>
+    </div>
+  </div>
+
+  <div class="pdb-report-grid">
+    <article class="panel pdb-summary-panel">
+      <div class="panel-heading"><div><div class="eyebrow">STRUCTURE SUMMARY &amp; METADATA</div><h2>Structure overview</h2></div><i class="fa-solid fa-list-check panel-icon"></i></div>
+      <dl class="pdb-extraction-grid">
+        <div><dt>PDB ID</dt><dd id="pdb-id">N/A</dd></div>
+        <div><dt>Resolution</dt><dd id="pdb-resolution">N/A</dd></div>
+        <div><dt>Method</dt><dd id="pdb-method">N/A</dd></div>
+        <div><dt>Header classification</dt><dd id="pdb-header-class">N/A</dd></div>
+        <div><dt>Deposition date</dt><dd id="pdb-deposition-date">N/A</dd></div>
+        <div><dt>Title</dt><dd id="pdb-title">N/A</dd></div>
+        <div><dt>Sequence length</dt><dd id="pdb-sequence-length">N/A</dd></div>
+        <div><dt>Protein chains</dt><dd id="pdb-chain-count">N/A</dd></div>
+        <div><dt>Chain IDs</dt><dd id="pdb-chain-ids">N/A</dd></div>
+        <div><dt>Total residues</dt><dd id="pdb-residue-count">N/A</dd></div>
+        <div><dt>Total atoms</dt><dd id="pdb-atom-count">N/A</dd></div>
+        <div><dt>Theoretical molecular weight</dt><dd id="pdb-molecular-weight">N/A</dd></div>
+        <div><dt>Alpha-carbon coordinates</dt><dd id="pdb-alpha-carbon-count">N/A</dd></div>
+        <div><dt>Complete backbone</dt><dd id="pdb-backbone-coverage">N/A</dd></div>
+        <div><dt>Mean B-factor</dt><dd id="pdb-mean-bfactor">N/A</dd></div>
+        <div><dt>B-factor range</dt><dd id="pdb-bfactor-range">N/A</dd></div>
+        <div><dt>Mean occupancy</dt><dd id="pdb-mean-occupancy">N/A</dd></div>
+        <div><dt>Occupancy range</dt><dd id="pdb-occupancy-range">N/A</dd></div>
+        <div><dt>Partial-occupancy atoms</dt><dd id="pdb-partial-occupancy">N/A</dd></div>
+      </dl>
+    </article>
+
+    <article class="panel pdb-viewer-panel">
+      <div class="panel-heading"><div><div class="eyebrow">3D STRUCTURE</div><h2>Molecular viewer</h2></div><span class="viewer-ready"><span class="live-dot"></span> INTERACTIVE</span></div>
+      <div class="viewer-toolbar" role="group" aria-label="Molecular display style">
+        <span>STYLE</span>
+        <button type="button" class="viewer-style active" data-protein-style="cartoon">Cartoon</button>
+        <button type="button" class="viewer-style" data-protein-style="stick">Sticks</button>
+        <button type="button" class="viewer-style" data-protein-style="sphere">Spheres</button>
+        <button type="button" class="viewer-reset" id="viewer-reset" aria-label="Reset structure view"><i class="fa-solid fa-arrows-rotate"></i> Reset</button>
+      </div>
+      <div class="pdb-viewer" id="pdb-viewer" aria-label="Interactive uploaded protein structure"></div>
+      <div class="viewer-footer"><span><i class="fa-solid fa-computer-mouse"></i> Drag to rotate · scroll to zoom</span><span>3Dmol.js</span></div>
+      <div class="viewer-error" id="viewer-error" role="status" hidden></div>
+    </article>
+  </div>
+
+  <div class="pdb-content-grid pdb-charts-grid">
+    <article class="panel pdb-chart-panel">
+      <div class="panel-heading"><div><div class="eyebrow">SEQUENCE COMPOSITION</div><h2>Amino acid counts</h2></div><i class="fa-solid fa-chart-column panel-icon"></i></div>
+      <div class="pdb-composition-layout">
+        <div class="pdb-chart-wrap pdb-composition-chart-wrap"><canvas id="pdb-composition-chart" aria-label="Counts of the 20 standard amino acids"></canvas></div>
+        <dl class="pdb-amino-counts" id="pdb-composition-counts"></dl>
+      </div>
+      <p class="pdb-chart-note" id="pdb-other-amino-acids" hidden></p>
+      <div class="pdb-chart-empty" id="pdb-composition-empty" hidden></div>
+    </article>
+    <article class="panel pdb-chart-panel">
+      <div class="panel-heading"><div><div class="eyebrow">COORDINATE METADATA</div><h2>Residue mean B-factor</h2></div><i class="fa-solid fa-chart-line panel-icon"></i></div>
+      <div class="pdb-chart-wrap"><canvas id="pdb-bfactor-chart" aria-label="Per-residue B-factor chart"></canvas></div>
+      <div class="pdb-chart-empty" id="pdb-bfactor-empty" hidden></div>
+      <small class="pdb-chart-note" id="pdb-bfactor-note"></small>
+    </article>
+  </div>
+
+  <article class="panel pdb-chains-panel">
+    <div class="panel-heading"><div><div class="eyebrow">PROTEIN CHAINS</div><h2>Extracted sequences &amp; physicochemical properties</h2></div></div>
+    <p class="pdb-chart-note" id="pdb-chain-count-message" role="status" hidden></p>
+    <div class="pdb-chain-list" id="pdb-chain-list"></div>
+  </article>
+
+  <article class="panel pdb-table-panel pdb-coordinates-panel">
+    <div class="panel-heading"><div><div class="eyebrow">COORDINATE DETAIL</div><h2>Alpha-carbon positions (Å)</h2></div><span class="mono-label" id="pdb-ca-table-summary">N/A</span></div>
+    <div class="pdb-table-scroll" id="pdb-ca-table-wrap">
+      <table class="pdb-data-table"><thead><tr><th>Chain</th><th>Residue</th><th>AA</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody id="pdb-ca-table"></tbody></table>
+    </div>
+    <div class="pdb-chart-empty" id="pdb-ca-empty" hidden></div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+.venv/
+.venv-tmp/
+venv/
+__pycache__/
+*.py[cod]
+.git/
+.pytest_cache/
+.mypy_cache/
+uploads/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local database files
+*.sqlite3
+*.db
